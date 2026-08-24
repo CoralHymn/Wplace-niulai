@@ -1,0 +1,13 @@
+{
+  "name": "niulai-game-pet",
+  "private": true,
+  "version": "0.1.0",
+  "description": "牛来桌宠 Chrome 扩展（wplace.live 游戏版）：墨水/点击触发喊叫。复用 dsh-niulai-pet 的 pet.ts + SKINS。",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

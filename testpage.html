@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>牛来桌宠 · 本地模拟测试页</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font:14px/1.7 system-ui,sans-serif; background:#0d1126; color:#fff; min-height:100vh; padding:40px 24px; }
+  h1 { font-size:22px; margin-bottom:6px; }
+  p { color:rgba(255,255,255,.55); margin-bottom:18px; max-width:560px; }
+  button {
+    padding:8px 14px; margin:0 8px 8px 0; border:0; border-radius:8px;
+    background:#f0a830; color:#1a1405; font-weight:700; cursor:pointer;
+  }
+  button.green { background:#34c759; }
+  #clickZone {
+    margin-top:26px; padding:26px; border:1px dashed rgba(255,255,255,.25); border-radius:12px;
+    text-align:center; color:rgba(255,255,255,.7); user-select:none;
+  }
+  #log {
+    margin-top:22px; font:12px/1.7 ui-monospace,Consolas,monospace;
+    color:rgba(255,255,255,.5); white-space:pre-wrap;
+  }
+</style>
+</head>
+<body>
+  <h1>🧪 牛来桌宠 · 本地模拟测试页</h1>
+  <p>这个页面模拟 Wplace 的 /me 墨水接口：点按钮「用墨水」会发一条
+  <code>niulai-game-pet</code> 消息（charges.count 减少），桌宠应立即喊妈。
+  点下面虚线区域则测试「点击触发」。</p>
+  <button id="useInk1">🖌 用墨水 -1</button>
+  <button id="useInk5">🖌 用墨水 -5</button>
+  <button id="regen" class="green">➕ 回墨 +1（不应喊）</button>
+  <div id="clickZone">🔘 点我：概率触发喊叫（默认 20%）</div>
+  <div id="log"></div>
+
+  <script>
+    // —— 模拟主世界注入的 fetch 拦截器捕捉到 /me 后 postMessage 的行为 ——
+    let ink = 100.0;
+    const log = (s) => { document.getElementById('log').textContent += s + '\n'; };
+    function postMe() {
+      const url = 'https://wplace.live/api/me?t=' + Date.now();
+      window.postMessage({
+        source: 'niulai-game-pet',
+        endpoint: url,
+        jsonData: { id: 1, name: 'local-test', charges: { count: ink, max: 100 } },
+      }, '*');
+      log('📡 模拟 /me: charges.count = ' + ink.toFixed(2));
+    }
+    document.getElementById('useInk1').addEventListener('click', () => { ink -= 1; postMe(); });
+    document.getElementById('useInk5').addEventListener('click', () => { ink -= 5; postMe(); });
+    document.getElementById('regen').addEventListener('click', () => { ink += 1; postMe(); });
+    // 打开控制台也能直接看：window.__niulaiGame.stats
+  </script>
+</body>
+</html>
